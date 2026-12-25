@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- fragments/head.html の「head」部分で置き換える。タイトルは「本の一覧を返す」 -->
+
+<head th:replace="~{fragments/head :: head('家計簿一覧')}"></head>
+
+<body>
+  <!-- ナビゲーション -->
+  <nav th:replace="~{fragments/nav :: nav('records')}"></nav>
+
+  <div class="container mt-4" style="max-width: 720px;">
+    <h2>家計簿一覧</h2>
+
+    <div th:if="${message}" th:text="${message}" class="alert alert-success">メッセージ</div>
+    <div th:if="${errorMessage}" th:text="${errorMessage}" class="alert alert-danger">エラーメッセージ</div>
+
+    <!-- 月の切り替え -->
+    <div class="d-flex justify-content-center align-items-center gap-3 mb-3">
+      <!-- ?month=2026-11 のリンクになる -->
+      <a th:href="@{/records(month=${prevMonth})}" class="btn btn-outline-secondary">＜ 前の月</a>
+      <h2 class="m-0" th:text="|${month.year}年${month.monthValue}月|">2026-12月</h2>
+      <a th:href="@{/records(month=${nextMonth})}" class="btn btn-outline-secondary">次の月 ＞</a>
+    </div>
+
+    <!-- 月の集計 -->
+    <!-- rowとcol：横に2つ並べる（col-6は横幅の半分） -->
+    <div class="row g-2 mb-3">
+      <div class="col-6">
+        <div class="bg-light rounded p-2">
+          <div class="small text-secondary">収入</div>
+          <div class="fs-5 text-success" th:text="${#numbers.formatInteger(summary.incomeTotal, 1, 'COMMA')} + '円'">0円
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="bg-light rounded p-2">
+          <div class="small text-secondary">支出</div>
+          <div class="fs-5 text-danger" th:text="${#numbers.formatInteger(summary.expenseTotal, 1, 'COMMA')} + '円'">0円
+          </div>
+        </div>
+      </div>
+      <!-- col-12：横幅いっぱい -->
+      <div class="col-12">
+        <!-- bg-light：薄い灰色の背景 rounded：角を丸く p-2：内側に余白 -->
+        <div class="bg-light rounded p-2">
+          <div class="small text-secondary">差額（収入 - 支出）</div>
+          <!-- fs-5：文字を少し大きく -->
+          <div class="fs-5" th:text="${#numbers.formatInteger(summary.balance, 1, 'COMMA')} + '円'">0円</div>
+        </div>
+      </div>
+    </div>
+
+    <a th:href="@{/records/form}" class="btn btn-primary mb-3">記録する</a>
+
+
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>日付</th>
+          <th>カテゴリー</th>
+          <th class="text-end">金額</th>
+          <th class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="record : ${records}">
+          <td th:text="${#temporals.format(record.recordDate, 'M/d')}">日付</td>
+          <td th:text="${record.categoryName}">カテゴリー名</td>
+          <td th:text="${#numbers.formatInteger(record.amount, 1, 'COMMA')} + '円'" class="text-end"
+            th:classappend="${record.categoryType} == 'INCOME' ? 'text-success' : 'text-danger'">1,280円</td>
+          <td class="text-end">
+            <a th:href="@{/records/edit/{id}(id=${record.id})}" class="btn btn-sm btn-outline-secondary">編集</a>
+            <form th:action="@{/records/delete/{id}(id=${record.id})}" method="post" class="d-inline">
+              <input type="submit" value="削除" class="btn btn-sm btn-outline-danger">
+            </form>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 内訳の表 -->
+    <h5 class="mt-4">支出の内訳</h5>
+    <table class="table">
+      <tr th:each="item : ${expenseByCategory}">
+        <td th:text="${item.categoryName}">食費</td>
+        <td class="text-end" th:text="${#numbers.formatInteger(item.total, 1, 'COMMA')} + '円'">4,430円</td>
+      </tr>
+    </table>
+
+    <!-- 内訳のグラフ -->
+    <!-- 記録がある月だけ表示する mx-auto：左右の余白を自動にして真ん中に寄せる-->
+    <div th:unless="${#lists.isEmpty(expenseByCategory)}" class="mx-auto mb-3">
+      <!-- canvas：Chart.js がグラフを描く、絵を描くための場所 -->
+      <canvas id="expenseChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart.js を読み込む（Bootstrap と同じく、インタネット上から） -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- th:inline="javescript"：この中で Thymeleaf の値を JavaScript に渡せるようにする -->
+  <script th:inline="javascript">
+    // Controllerから受け取った内訳のリストを、JavaScriptの配列として受け取る
+    const items = /*[[${expenseByCategory}]]*/[];
+    // 記録がない月は、グラフを描かない
+    if (items.length > 0) {
+      new Chart(document.getElementById('expenseChart'), {
+        type: 'bar',
+        data: {
+          labels: items.map(item => item.categoryName),
+          datasets: [{data: items.map(item => item.total)}]
+        },
+        options: {
+          indexAxis: 'y',                         // 棒を横向きにする
+          plugins: {legend: {display: false}} // 凡例は不要なので消す
+        }
+      });
+    }
+    //  ブラウザに届くときは、こうなっている
+    // const items = [{"categoryName":"住居費","total":80000}, {"categoryName":"光熱費","total":5000}, ...];
+  </script>
+</body>
+
+</html>

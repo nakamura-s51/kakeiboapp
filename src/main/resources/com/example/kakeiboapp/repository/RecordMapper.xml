@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.kakeiboapp.repository.RecordMapper">
+<!-- 指定された月間の記録を検索 -->
+<select id="selectByMonth" resultType="com.example.kakeiboapp.entity.Record">
+  SELECT r.*, c.name AS category_name, c.type AS category_type
+  FROM records r INNER JOIN categories c ON r.category_id = c.id
+  WHERE r.record_date BETWEEN #{start} AND #{end}
+  ORDER BY r.record_date DESC, r.id DESC
+</select>
+
+<!-- 指定されたIDの記録を検索 -->
+<select id="selectById" resultType="com.example.kakeiboapp.entity.Record">
+  SELECT r.*, c.name AS category_name, c.type AS category_type
+  FROM records r INNER JOIN categories c ON r.category_id = c.id
+  WHERE r.id = #{id}
+</select>
+
+<!-- 登録 -->
+<insert id="insert">
+  INSERT INTO records (record_date, category_id, amount, memo, created_at, updated_at)
+  VALUES (#{recordDate}, #{categoryId}, #{amount}, #{memo}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+</insert>
+
+<!-- 更新 -->
+<update id="update">
+  UPDATE records SET record_date = #{recordDate}, category_id = #{categoryId}, amount = #{amount}, 
+      memo = #{memo}, updated_at = CURRENT_TIMESTAMP
+  WHERE id = #{id}
+</update>
+
+<!-- 削除 -->
+<delete id="delete">
+  DELETE FROM records WHERE id = #{id}
+</delete>
+
+<!-- 指定された月間の集計を検索 -->
+<!-- COALESCE(値, 0)：値が null なら 0 にする。-> 記録がない月でも「0円」と表示できる。 -->
+<select id="selectSummary" resultType="com.example.kakeiboapp.entity.MonthlySummary">
+  SELECT 
+    COALESCE(SUM(CASE WHEN c.type = 'INCOME' THEN r.amount ELSE 0 END), 0) AS income_total,
+    COALESCE(SUM(CASE WHEN c.type = 'EXPENSE' THEN r.amount ELSE 0 END), 0) AS expense_total
+  FROM records r
+  INNER JOIN categories c ON r.category_id = c.id
+  WHERE r.record_date BETWEEN #{start} AND #{end}
+</select>
+
+<!-- 指定された月のカテゴリーごとの合計を検索 -->
+<!--GROUP BYに id も入れておくと、確実に別々のカテゴリーとして扱える。 -->
+<select id="selectExpenseByCategory" resultType="com.example.kakeiboapp.entity.CategoryTotal">
+  SELECT c.name AS category_name, SUM(r.amount) AS total
+  FROM records r
+  INNER JOIN categories c ON r.category_id = c.id
+  WHERE c.type = 'EXPENSE'
+    AND r.record_date BETWEEN #{start} AND #{end}
+  GROUP BY c.id, c.name
+  ORDER BY total DESC
+</select>
+
+</mapper>

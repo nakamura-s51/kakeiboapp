@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- nav(active)：今どの画面にいるかを受け取って、そのメニューを目立たせる -->
+<!-- navbar：ナビゲーションバー navbar-expand：スマホでも横に並べたまま表示する bg-body-tertiary：薄い灰色の背景-->
+<nav th:fragment="nav(active)" class="navbar navbar-expand bg-body-tertiary mb-4">
+  <div class="container" style="max-wigth: 720px">
+    <!-- アプリ名。押すと記録の一覧へ navbar-brand：アプリ名の見た目-->
+    <a class="navbar-brand" th:href="@{/records}">家計簿</a>
+    <div class="navbar-nav">
+      <!-- active が 'records' なら、active の class を足す -->
+      <!-- nav-link：メニューリンクactiveのついたものは濃く表示される -->
+      <a class="nav-link" th:href="@{/records}" th:classappend="${active == 'records'} ? 'active'">記録</a>
+      <a class="nav-link" th:href="@{/categories}" th:classappend="${active == 'categories'} ? 'active'">カテゴリー</a>
+    </div>
+  </div>
+</nav>
+
+</html>

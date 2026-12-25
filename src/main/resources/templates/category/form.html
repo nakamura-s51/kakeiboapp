@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('カテゴリーフォーム')}"></head>
+
+<body>
+  <nav th:replace="~{fragments/nav :: nav('categories')}"></nav>
+  
+  <div class="container mt-4">
+    <h2 th:if="${categoryForm.isNew}">カテゴリー新規作成</h2>
+    <h2 th:unless="${categoryForm.isNew}">カテゴリー編集</h2>
+
+    <form th:action="${categoryForm.isNew} ? @{/categories/save} : @{/categories/update}" th:object="${categoryForm}"
+      method="post">
+     <input th:unless="*{isNew}" type="hidden" th:field="*{id}">
+      
+      <div class="mb-3">
+        <label class="form-label" for="name">名前</label>
+        <input type="text" th:field="*{name}" class="form-control">
+        <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-danger"></span>
+      </div>
+      
+      <div class="mb-3">
+        <label class="form-label">種類</label>
+       <div>
+        <!-- form-check form-check-inline：ラジオボタンを横に並べる -->
+      <div class="form-check form-check-inline">
+        <input type="radio" th:field="*{type}" value="INCOME" class="form-check-input">
+        <!-- #ids.prev('type') は、「直前にThymeleafが自動で作った type の入力欄の id」を取り出してくれる道具、支出の文字をクリックしても選べるようにする -->
+        <label th:for="${#ids.prev('type')}" class="form-check-label">収入</label>
+      </div >
+      <div class="form-check form-check-inline">
+        <input type="radio" th:field="*{type}" value="EXPENSE" class="form-check-input">
+        <label th:for="${#ids.prev('type')}" class="form-check-label">支出</label>
+      </div>
+       </div>
+       <span th:if="${#fields.hasErrors('type')}" th:errors="*{type}" class="text-danger"></span>
+      </div>
+      
+      <input th:if="*{isNew}" type="submit" value="作成" class="btn btn-primary">
+      <input th:unless="*{isNew}" type="submit" value="更新" class="btn btn-primary">
+    </form>
+  <a th:href="@{/categories}" class="btn btn-outline-secondary mt-4">一覧へ戻る</a>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('家計簿フォーム')}"></head>
+
+<body>
+  <nav th:replace="~{fragments/nav :: nav('records')}"></nav>
+  
+  <div class="container mt-4">
+    <h2 th:if="${recordForm.isNew}">新規作成</h2>
+    <h2 th:unless="${recordForm.isNew}">編集</h2>
+
+    <form th:action="${recordForm.isNew} ? @{/records/save} : @{/records/update}" method="post"
+      th:object="${recordForm}">
+      <input th:unless="*{isNew}" type="hidden" th:field="*{id}">
+
+      <div class="mb-3">
+        <label class="form-label" th:for="recordDate">日付</label>
+        <input type="date" th:field="*{recordDate}" class="form-control">
+        <span th:if="${#fields.hasErrors('recordDate')}" th:errors="*{recordDate}" class="text-danger"></span>
+      </div>
+
+      <div class="mb-3">
+        <label class=" form-label" th:for="categoryId">カテゴリー</label>
+        <select class="form-select" th:field="*{categoryId}">
+          <option value="">選択してください</option>
+          <optgroup label="支出">
+            <option th:each="category : ${categories}" th:if="${category.type == 'EXPENSE'}" th:value="${category.id}"
+              th:text="${category.name}">カテゴリー名</option>
+          </optgroup>
+          <optgroup label="収入">
+            <option th:each="category : ${categories}" th:if="${category.type == 'INCOME'}" th:value="${category.id}"
+              th:text="${category.name}">カテゴリー名</option>
+          </optgroup>
+        </select>
+        <span th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}" class="text-danger"></span>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" th:for="amount">金額</label>
+        <!-- input-group-text：入力欄の横に付ける文字 -->
+        <div class="input-group">
+          <input type="number" th:field="*{amount}" class="form-control">
+          <span class="input-group-text">円</span>
+        </div>
+        <span th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}" class="text-danger"></span>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" th:for="memo">メモ</label>
+        <input type="text" th:field="*{memo}" class="form-control">
+        <span th:if="${#fields.hasErrors('memo')}" th:errors="*{memo}" class="text-danger"></span>
+      </div>
+
+      <input th:if="*{isNew}" type="submit" value="作成" class="btn btn-primary">
+      <input th:unless="*{isNew}" type="submit" value="更新" class="btn btn-primary">
+
+    </form>
+
+    <a th:href="@{/records}" class="btn btn-outline-secondary mt-4">一覧へ戻る</a>
+
+  </div>
+</body>
+
+</html>

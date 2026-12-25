@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- fragments/head.html の「head」部分で置き換える。タイトルは「本の一覧を返す」 -->
+
+<head th:replace="~{fragments/head :: head('カテゴリー一覧')}"></head>
+
+<body>
+  <nav th:replace="~{fragments/nav :: nav('categories')}"></nav>
+  
+  <div class="container mt-4" style="max-width: 720px;">
+    <h2>カテゴリー一覧</h2>
+
+    <div th:if="${message}" th:text="${message}" class="alert alert-success">メッセージ</div>
+    <div th:if="${errorMessage}" th:text="${errorMessage}" class="alert alert-danger">エラーメッセージ</div>
+
+    <a th:href="@{/categories/form}" class="btn btn-primary mb-3">新規作成</a>
+
+    <h5 class="text-danger">支出</h5>
+    <table class="table">
+      <tbody>
+        <!-- 全部のカテゴリーを1つずつ取り出し、支出の物だけを表示する -->
+        <tr th:each="category : ${categories}" th:if="${category.type == 'EXPENSE'}">
+          <!-- aline-middle:文字とボタンの高さを上下の真ん中で揃える -->
+          <td class="align-middle" th:text="${category.name}">食費</td>
+          <!-- ボタンを右に寄せる -->
+          <td class="text-end">
+            <a th:href="@{/categories/edit/{id}(id=${category.id})}" class="btn btn-sm btn-outline-secondary">編集</a>
+            <form th:action="@{/categories/delete/{id}(id=${category.id})}" method="post" class="d-inline">
+              <input type="submit" value="削除" class="btn btn-sm btn-outline-danger">
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h5 class="text-success">収入</h5>
+    <table class="table">
+      <tbody>
+        <!-- 全部のカテゴリーを1つずつ取り出し、収入の物だけを表示する -->
+        <tr th:each="category : ${categories}" th:if="${category.type == 'INCOME'}">
+          <td class="align-middle" th:text="${category.name}">給与</td>
+          <td class="text-end">
+            <a th:href="@{/categories/edit/{id}(id=${category.id})}" class="btn btn-sm btn-outline-secondary">編集</a>
+            <form th:action="@{/categories/delete/{id}(id=${category.id})}" method="post" class="d-inline">
+              <input type="submit" value="削除" class="btn btn-sm btn-outline-danger">
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</body>
+
+</html>
